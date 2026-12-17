@@ -1,0 +1,30 @@
+services:
+  api:
+    build: .
+    ports: ["8000:8000"]
+    env_file: [{path: .env, required: false}]
+    environment:
+      DATABASE_URL: postgresql+psycopg://agentdesk:agentdesk@db:5432/agentdesk
+      REDIS_URL: redis://redis:6379/0
+      CORS_ORIGINS: http://localhost:8080
+    volumes: [docsdata:/srv/docs]
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_started}
+  web:
+    build: ./web
+    ports: ["8080:80"]
+    depends_on: [api]
+  db:
+    image: postgres:16-alpine
+    environment: {POSTGRES_USER: agentdesk, POSTGRES_PASSWORD: agentdesk, POSTGRES_DB: agentdesk}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agentdesk"]
+      interval: 3s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+volumes:
+  pgdata:
+  docsdata:

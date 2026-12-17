@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+scikit-learn
+pytest
+httpx
+langgraph
+langchain-core
+langchain-anthropic
+python-dotenv
+sqlalchemy
+psycopg[binary]
+redis
+mcp<2
