@@ -32,7 +32,8 @@ def main():
         cases = [c for c in cases if not c.get('hybrid_only')]  # paraphrase cases need semantic search
     agent = make_agent()
     live = type(agent).__name__ == "LLMAgent"
-    model = os.getenv("AGENTDESK_MODEL", "claude-haiku-5-5") if live else "none (rule-based)"
+    from app.llm_provider import provider, model_name
+    model = f"{provider()}:{model_name()}" if live else "none (rule-based)"
     print("agent:", type(agent).__name__, "| model:", model, "| search:", os.getenv("AGENTDESK_SEARCH", "lexical"))
     passed, tin, tout = 0, 0, 0
     for c in cases:

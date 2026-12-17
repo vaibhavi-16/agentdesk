@@ -12,10 +12,8 @@ from app.tracing import Store
 load_dotenv()
 
 def build_model():
-    if not os.getenv("ANTHROPIC_API_KEY"):
-        return None
-    from langchain_anthropic import ChatAnthropic
-    return ChatAnthropic(model=os.getenv("AGENTDESK_MODEL", "claude-haiku-5-5"), max_retries=3, timeout=30, temperature=0)
+    from app.llm_provider import make_model
+    return make_model()
 
 app = FastAPI(title="AgentDesk")
 app.add_middleware(CORSMiddleware, allow_origins=os.getenv("CORS_ORIGINS", "http://localhost:5173").split(","),

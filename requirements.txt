@@ -12,3 +12,6 @@ psycopg[binary]
 redis
 mcp<2
 fastembed
+langchain-groq
+langchain-google-genai
+langchain-ollama

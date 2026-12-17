@@ -113,13 +113,13 @@ sequenceDiagram
 | **3D UI** | React + Three.js: procedural cute 3D alien, clean light theme; mood driven by agent events |
 | **Ship it** | Dockerfiles + Compose, GitHub Actions (tests, eval gate, web build), Azure Container Apps script |
 
-> Screenshots are from rules mode (no LLM key), so tokens and cost show 0. With an Anthropic key set they fill in.
+> Screenshots are from rules mode (no LLM key), so tokens and cost show 0. With an LLM key set they fill in.
 
 ## Run locally without Docker
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
-cp .env.example .env              # add ANTHROPIC_API_KEY to switch from rules to Claude
+cp .env.example .env              # add a FREE Groq or Gemini key (or use Ollama) to switch from rules to a real LLM
 python -m pytest                  # 23 tests
 AGENTDESK_SEARCH=hybrid python -m evals.run   # 11 cases incl. paraphrase search
 python -m evals.run               # quality gate
@@ -132,7 +132,7 @@ cd web && npm install && npm run dev   # UI :5173
 Built and tested: everything in the table above, with 23 passing tests, the eval at 100% on the rule-based agent in both keyword (9/9) and hybrid (11/11) search modes, and the full Docker stack run end to end in a real browser.
 
 Not done or not verified yet:
-- **The Claude-powered path has not been scored against the live Anthropic API yet.** Tests use a scripted model. The 100% eval result so far is for the rule-based agent. Real-model score: *to be added*.
+- **The LLM path (Groq, Gemini, Ollama or Anthropic: pick one in `.env`, free options included) has not been scored against a live model yet.** Tests use a scripted model. The 100% eval result so far is for the rule-based agent. Real-model score: *to be added*.
 - `deploy/azure.sh` is written but **not yet run** on a real Azure subscription.
 - Embeddings are held in memory per company, not in pgvector. That is fine for small document sets and would move to pgvector at scale.
 - Injection screening is pattern-based, so it is one layer, not the defence. The real defence is that refunds can't execute without a human.
