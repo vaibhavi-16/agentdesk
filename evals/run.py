@@ -31,12 +31,20 @@ def main():
     if os.getenv('AGENTDESK_SEARCH') != 'hybrid':
         cases = [c for c in cases if not c.get('hybrid_only')]  # paraphrase cases need semantic search
     agent = make_agent()
-    print("agent:", type(agent).__name__, "| search:", os.getenv("AGENTDESK_SEARCH", "lexical"))
-    passed = 0
+    live = type(agent).__name__ == "LLMAgent"
+    model = os.getenv("AGENTDESK_MODEL", "claude-haiku-5-5") if live else "none (rule-based)"
+    print("agent:", type(agent).__name__, "| model:", model, "| search:", os.getenv("AGENTDESK_SEARCH", "lexical"))
+    passed, tin, tout = 0, 0, 0
     for c in cases:
-        ok, reply = check(c, agent)
+        try:
+            ok, reply = check(c, agent)
+        except Exception as e:  # an API error counts as a failed case, not a crashed run
+            ok, reply = False, f"ERROR {type(e).__name__}: {e}"
         passed += ok
+        tin += getattr(agent, "usage", {}).get("input_tokens", 0); tout += getattr(agent, "usage", {}).get("output_tokens", 0)
         print(("PASS" if ok else "FAIL"), c["id"], "-", reply[:70])
+    if live:
+        print(f"tokens: {tin} in / {tout} out")
     score = passed / len(cases)
     print(f"score {score:.0%} ({passed}/{len(cases)}), threshold {threshold:.0%}")
     sys.exit(0 if score >= threshold else 1)
