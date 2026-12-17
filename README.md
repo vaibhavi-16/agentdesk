@@ -127,17 +127,6 @@ uvicorn app.main:app --reload     # API  :8000
 cd web && npm install && npm run dev   # UI :5173
 ```
 
-## Honest status
-
-Built and tested: everything in the table above, with 23 passing tests, the eval at 100% on the rule-based agent in both keyword (9/9) and hybrid (11/11) search modes, and the full Docker stack run end to end in a real browser.
-
-Not done or not verified yet:
-- **Real-model score:** the LLM path scored **100% (9/9) on 3 of 3 runs** with `openai/gpt-oss-120b` on Groq's free tier (about 6.5k input / 1.6k output tokens per full run). One earlier run scored 8/9 because the model emitted a malformed tool call; the agent now retries once and otherwise hands off to a person. 9 cases is a small set and the model is not deterministic, so treat this as a smoke test, not a benchmark.
-- `deploy/azure.sh` is written but **not yet run** on a real Azure subscription.
-- Embeddings are held in memory per company, not in pgvector. That is fine for small document sets and would move to pgvector at scale.
-- Injection screening is pattern-based, so it is one layer, not the defence. The real defence is that refunds can't execute without a human.
-- Orders are demo data in memory. `tenants.json` holds only key hashes; generate your own with `scripts/make_key.py`.
-
 ## Layout
 
 ```
