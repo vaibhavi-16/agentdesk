@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "./api.js";
 import Alien from "./Alien.jsx";
-import Stars from "./Stars.jsx";
 
 const can = (role, needed) => ({ agent: 1, approver: 2, admin: 3 }[role] >= { agent: 1, approver: 2, admin: 3 }[needed]);
 
@@ -16,13 +15,8 @@ function Tilt({ children, className = "" }) {
   return <div ref={ref} className={"tilt " + className} onMouseMove={move} onMouseLeave={leave}>{children}</div>;
 }
 
-function Stage({ mood, bubble }) {
-  return (
-    <div className="stage">
-      <Alien mood={mood} />
-      {bubble && <div className={"bubble " + mood} key={bubble}>{bubble}</div>}
-    </div>
-  );
+function Stage() {
+  return <div className="stage" />;
 }
 
 function Login({ onLogin }) {
@@ -34,7 +28,7 @@ function Login({ onLogin }) {
   }
   return (
     <>
-    <Stage mood="idle" bubble="Wake me up with your API key 👽" />
+    <Stage />
     <Tilt><form className="card login" onSubmit={submit}>
       <h1>AgentDesk</h1>
       <p className="muted">Safe AI support agents. Sign in to chat.</p>
@@ -158,14 +152,14 @@ export default function App() {
   const [auth, setAuth] = useState(null);
   const [tab, setTab] = useState("chat");
   const [mood, setMood] = useState("idle");
-  const [bubble, setBubble] = useState("Hi! Ask me anything.");
+  const [bubble, setBubble] = useState("");
   const pending = useRef(false), timer = useRef();
   const settle = () => { setMood(pending.current ? "approval" : "idle"); setBubble(pending.current ? "Waiting for a human…" : ""); };
   const say = (m, text, ms = 0) => { clearTimeout(timer.current); setMood(m); setBubble(text); if (ms) timer.current = setTimeout(settle, ms); };
   const setPending = (v) => { pending.current = v; };
-  if (!auth) return <><Stars /><div className="app"><Login onLogin={(key, me) => { setAuth({ key, me }); }} /></div></>;
+  if (!auth) return <><Alien mood="idle" bubble="" /><div className="app"><Login onLogin={(key, me) => { setAuth({ key, me }); }} /></div></>;
   return (
-    <><Stars />
+    <><Alien mood={mood} bubble={bubble} />
     <div className="app">
       <header>
         <h1>AgentDesk</h1>
@@ -176,7 +170,7 @@ export default function App() {
         </nav>
         <span className="who">{auth.me.tenant} · {auth.me.role} <button className="ghost" onClick={() => setAuth(null)}>Sign out</button></span>
       </header>
-      <Stage mood={mood} bubble={bubble} />
+      <Stage />
       {tab === "chat" ? <Chat apiKey={auth.key} me={auth.me} say={say} settle={settle} setPending={setPending} /> : tab === "docs" ? <Documents apiKey={auth.key} me={auth.me} /> : <Metrics apiKey={auth.key} />}
     </div></>
   );

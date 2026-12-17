@@ -13,9 +13,9 @@ and **stops to ask a human before anything risky**, with every conversation trac
 ![Postgres](https://img.shields.io/badge/PostgreSQL-Redis-336791)
 ![MCP](https://img.shields.io/badge/MCP-server-8A2BE2)
 
-<img src="assets/alien-demo.gif" width="760" alt="Animated 3D alien assistant: walks, thinks, answers, blocks an injection, asks for approval">
+<img src="assets/alien-demo.gif" width="760" alt="Animated 3D alien assistant: plays peekaboo, thinks, answers, blocks an injection, asks for approval">
 
-<sub>The 3D alien is the UI's status light: it **walks** when idle, **thinks** while the agent works, **waves** when it answers, goes **red** when it blocks an attack, and glows **green** when a human must approve.</sub>
+<sub>The 3D alien is the UI's status light: it plays **peekaboo** and waves hi when idle, **thinks** while the agent works, **waves** when it answers, goes **red** when it blocks an attack, and glows **green** when a human must approve.</sub>
 
 </div>
 
@@ -82,7 +82,7 @@ sequenceDiagram
 
 ## The alien reacts to what the agent is doing
 
-| Idle: walking the grid | Thinking | Answering with a citation |
+| Idle: peekaboo | Thinking | Answering with a citation |
 |---|---|---|
 | <img src="assets/ui-walking.png"> | <img src="assets/ui-thinking.png"> | <img src="assets/ui-talking.png"> |
 
@@ -102,7 +102,7 @@ sequenceDiagram
 | **Observability** | Per-turn latency, tokens, cost, tools used → p50/p95 and cost dashboard (admin only) |
 | **Evaluation** | `python -m evals.run`: 8 cases incl. injection attempts; **CI fails the build under 90%** |
 | **MCP** | `python -m app.mcp_server`: a company's read-only tools over the Model Context Protocol (tested with a real MCP client) |
-| **3D UI** | React + Three.js: procedural animated alien, starfield, tilt cards; mood driven by agent events |
+| **3D UI** | React + Three.js: procedural cute 3D alien, clean light theme; mood driven by agent events |
 | **Ship it** | Dockerfiles + Compose, GitHub Actions (tests, eval gate, web build), Azure Container Apps script |
 
 > Screenshots are from rules mode (no LLM key), so tokens and cost show 0. With an Anthropic key set they fill in.
