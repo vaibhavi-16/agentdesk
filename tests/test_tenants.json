@@ -1,0 +1,18 @@
+{
+ "87fe78cfcda2a76fdd60da7657bdfd52dde92e312c7533c65e8472f79d991dfd": {
+  "tenant": "acme",
+  "role": "agent"
+ },
+ "f7f5e67e28c9f37e046049b9bcf6c03abcdd99811b31763a4ab0e3beed60b3f9": {
+  "tenant": "acme",
+  "role": "approver"
+ },
+ "8ee45b01056b5d1b912514057197356b7459987ab34c5bbce75798ae30c5d279": {
+  "tenant": "acme",
+  "role": "admin"
+ },
+ "9b6cc15063758e0cf36cd536147c08cbd9917539270f237012d803236fcffc51": {
+  "tenant": "globex",
+  "role": "admin"
+ }
+}

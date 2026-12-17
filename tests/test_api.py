@@ -1,4 +1,6 @@
+import json
 import pytest
+from pathlib import Path
 from fastapi.testclient import TestClient
 from app import main
 from app.service import Service
@@ -6,6 +8,7 @@ from app.tracing import Store
 
 @pytest.fixture
 def c(tmp_path):
+    main.keys = json.loads((Path(__file__).parent / "test_tenants.json").read_text())   # test-only keys
     main.service = Service(Store(f"sqlite:///{tmp_path}/t.db"))
     main.limiter.hits.clear()
     return TestClient(main.app)
