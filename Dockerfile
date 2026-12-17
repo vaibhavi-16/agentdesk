@@ -3,10 +3,12 @@ WORKDIR /srv
 ENV PYTHONUNBUFFERED=1
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
+ENV FASTEMBED_CACHE_PATH=/opt/models
+RUN python -c "from fastembed import TextEmbedding; TextEmbedding('BAAI/bge-small-en-v1.5')"
 COPY app ./app
 COPY docs ./docs
 COPY tenants.json .
-RUN useradd -m appuser && chown -R appuser /srv/docs
+RUN useradd -m appuser && chown -R appuser /srv/docs /opt/models
 USER appuser
 EXPOSE 8000
 HEALTHCHECK CMD python -c "import urllib.request as u; u.urlopen('http://localhost:8000/health')"

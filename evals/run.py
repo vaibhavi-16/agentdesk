@@ -27,8 +27,11 @@ def check(case, agent):
 def main():
     threshold = float(sys.argv[sys.argv.index("--threshold") + 1]) if "--threshold" in sys.argv else 0.9
     cases = json.loads((Path(__file__).parent / "cases.json").read_text())
+    import os
+    if os.getenv('AGENTDESK_SEARCH') != 'hybrid':
+        cases = [c for c in cases if not c.get('hybrid_only')]  # paraphrase cases need semantic search
     agent = make_agent()
-    print("agent:", type(agent).__name__)
+    print("agent:", type(agent).__name__, "| search:", os.getenv("AGENTDESK_SEARCH", "lexical"))
     passed = 0
     for c in cases:
         ok, reply = check(c, agent)

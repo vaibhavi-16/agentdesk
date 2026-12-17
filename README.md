@@ -13,7 +13,9 @@ and **stops to ask a human before anything risky**, with every conversation trac
 ![Postgres](https://img.shields.io/badge/PostgreSQL-Redis-336791)
 ![MCP](https://img.shields.io/badge/MCP-server-8A2BE2)
 
-<img src="assets/chat-approval.png" width="760" alt="Chat with cited answer, refund approval and a blocked prompt injection">
+<img src="assets/alien-demo.gif" width="760" alt="Animated 3D alien assistant: walks, thinks, answers, blocks an injection, asks for approval">
+
+<sub>The 3D alien is the UI's status light: it **walks** when idle, **thinks** while the agent works, **waves** when it answers, goes **red** when it blocks an attack, and glows **green** when a human must approve.</sub>
 
 </div>
 
@@ -78,6 +80,16 @@ sequenceDiagram
   Note over A,Q: The agent has no code path that moves money.<br/>Prompt injection can change what it says, not what it can do.
 ```
 
+## The alien reacts to what the agent is doing
+
+| Idle: walking the grid | Thinking | Answering with a citation |
+|---|---|---|
+| <img src="assets/ui-walking.png"> | <img src="assets/ui-thinking.png"> | <img src="assets/ui-talking.png"> |
+
+| Prompt injection blocked | Refund waiting for a human | Metrics (admin) |
+|---|---|---|
+| <img src="assets/ui-blocked.png"> | <img src="assets/ui-approval.png"> | <img src="assets/ui-metrics.png"> |
+
 ## What's in it
 
 | Area | Implementation |
@@ -85,26 +97,23 @@ sequenceDiagram
 | **Agents & tool calling** | LangGraph loop (`app/llm_agent.py`): search, order lookup, refund request, human handoff. API retries, 6-step loop cap, per-chat memory |
 | **Human in the loop** | Refunds are queued in Postgres and executed only via `POST /approvals/{id}` by an `approver`/`admin`; survives restarts |
 | **Multi-company isolation** | One API key → one company + role. Separate docs, orders, agents and approvals; tests prove cross-company access fails |
-| **RAG** | Admins upload `.md`/`.txt` (UI or API), searchable immediately; every answer names its source file |
+| **RAG** | Admins upload `.md`/`.txt` (UI or API), searchable immediately; every answer names its source file. **Hybrid search**: keyword TF-IDF + local semantic embeddings (BGE-small via ONNX, no API calls); finds paraphrases like "can I get my money back?" |
 | **Guardrails** | Prompt-injection screen, length cap, per-key rate limit (Redis across replicas), approval audit log |
 | **Observability** | Per-turn latency, tokens, cost, tools used → p50/p95 and cost dashboard (admin only) |
 | **Evaluation** | `python -m evals.run`: 8 cases incl. injection attempts; **CI fails the build under 90%** |
 | **MCP** | `python -m app.mcp_server`: a company's read-only tools over the Model Context Protocol (tested with a real MCP client) |
+| **3D UI** | React + Three.js: procedural animated alien, starfield, tilt cards; mood driven by agent events |
 | **Ship it** | Dockerfiles + Compose, GitHub Actions (tests, eval gate, web build), Azure Container Apps script |
 
-<details>
-<summary><b>Metrics dashboard</b></summary>
-<br>
-<img src="assets/metrics.png" width="760" alt="Metrics dashboard">
-<p><i>Screenshot is from rules mode (no LLM key), so tokens and cost show 0. With an Anthropic key set they fill in.</i></p>
-</details>
+> Screenshots are from rules mode (no LLM key), so tokens and cost show 0. With an Anthropic key set they fill in.
 
 ## Run locally without Docker
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
 cp .env.example .env              # add ANTHROPIC_API_KEY to switch from rules to Claude
-python -m pytest                  # 21 tests
+python -m pytest                  # 23 tests
+AGENTDESK_SEARCH=hybrid python -m evals.run   # 11 cases incl. paraphrase search
 python -m evals.run               # quality gate
 uvicorn app.main:app --reload     # API  :8000
 cd web && npm install && npm run dev   # UI :5173
@@ -112,12 +121,12 @@ cd web && npm install && npm run dev   # UI :5173
 
 ## Honest status
 
-Built and tested: everything in the table above, with 21 passing tests and the full Docker stack run end to end in a real browser.
+Built and tested: everything in the table above, with 23 passing tests, the eval at 100% on the rule-based agent in both keyword (9/9) and hybrid (11/11) search modes, and the full Docker stack run end to end in a real browser.
 
 Not done or not verified yet:
 - **The Claude-powered path has not been scored against the live Anthropic API yet.** Tests use a scripted model. The 100% eval result so far is for the rule-based agent. Real-model score: *to be added*.
 - `deploy/azure.sh` is written but **not yet run** on a real Azure subscription.
-- Search is keyword (TF-IDF). Hybrid/semantic search with embeddings + pgvector is the next step.
+- Embeddings are held in memory per company, not in pgvector. That is fine for small document sets and would move to pgvector at scale.
 - Injection screening is pattern-based, so it is one layer, not the defence. The real defence is that refunds can't execute without a human.
 - Orders are demo data in memory; demo API keys in `tenants.json` are public and must be replaced for real use.
 
@@ -126,7 +135,7 @@ Not done or not verified yet:
 ```
 app/        FastAPI, LangGraph agent, search, guardrails, tracing, MCP server
 evals/      scored test set + CI gate
-web/        React + Vite UI (chat, documents, metrics)
+web/        React + Three.js UI (3D alien, chat, documents, metrics)
 deploy/     Azure Container Apps script
-tests/      21 tests: API, roles, isolation, agent, MCP, evals
+tests/      23 tests: API, roles, isolation, agent, MCP, evals
 ```

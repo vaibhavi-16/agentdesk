@@ -1,7 +1,29 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "./api.js";
+import Alien from "./Alien.jsx";
+import Stars from "./Stars.jsx";
 
 const can = (role, needed) => ({ agent: 1, approver: 2, admin: 3 }[role] >= { agent: 1, approver: 2, admin: 3 }[needed]);
+
+function Tilt({ children, className = "" }) {
+  const ref = useRef();
+  const move = (e) => {
+    const r = ref.current.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+    ref.current.style.transform = `perspective(1100px) rotateY(${x * 5}deg) rotateX(${-y * 4}deg)`;
+  };
+  const leave = () => (ref.current.style.transform = "perspective(1100px) rotateY(0) rotateX(0)");
+  return <div ref={ref} className={"tilt " + className} onMouseMove={move} onMouseLeave={leave}>{children}</div>;
+}
+
+function Stage({ mood, bubble }) {
+  return (
+    <div className="stage">
+      <Alien mood={mood} />
+      {bubble && <div className={"bubble " + mood} key={bubble}>{bubble}</div>}
+    </div>
+  );
+}
 
 function Login({ onLogin }) {
   const [key, setKey] = useState("");
@@ -11,17 +33,20 @@ function Login({ onLogin }) {
     try { onLogin(key, await api("/me", key)); } catch (x) { setErr(x.message); }
   }
   return (
-    <form className="card login" onSubmit={submit}>
+    <>
+    <Stage mood="idle" bubble="Wake me up with your API key 👽" />
+    <Tilt><form className="card login" onSubmit={submit}>
       <h1>AgentDesk</h1>
-      <p>Enter your API key.</p>
+      <p className="muted">Safe AI support agents. Sign in to chat.</p>
       <input value={key} onChange={(e) => setKey(e.target.value)} placeholder="API key" type="password" autoFocus />
       <button>Sign in</button>
       {err && <p className="err">{err}</p>}
-    </form>
+    </form></Tilt>
+    </>
   );
 }
 
-function Chat({ apiKey, me }) {
+function Chat({ apiKey, me, say, settle, setPending }) {
   const [msgs, setMsgs] = useState([]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -34,20 +59,26 @@ function Chat({ apiKey, me }) {
     e.preventDefault();
     if (!text.trim() || busy) return;
     const q = text; setText(""); add({ who: "you", text: q }); setBusy(true);
+    say("thinking", "Hmm, let me check…");
     try {
       const r = await api("/chat", apiKey, { message: q, session_id: session });
       add({ who: "agent", text: r.reply, source: r.source, approval: r.approval_id });
-    } catch (x) { add({ who: "error", text: x.message }); }
+      if (r.approval_id) { setPending(true); say("approval", "A human needs to OK this!"); }
+      else if (/can't help/i.test(r.reply)) say("alert", "Nice try! Blocked 🛑", 3200);
+      else if (/passing this to a person/i.test(r.reply)) say("talking", "Handing you to a human", 2800);
+      else say("talking", r.source ? "Found it in " + r.source : "Here you go!", 2800);
+    } catch (x) { add({ who: "error", text: x.message }); say("alert", "Something broke", 2500); }
     setBusy(false);
   }
   async function decide(i, approved) {
     try {
       const r = await api(`/approvals/${msgs[i].approval}`, apiKey, { approved });
       setMsgs((x) => x.map((m, j) => (j === i ? { ...m, approval: null } : m)).concat({ who: "agent", text: r.reply }));
+      setPending(false); say("talking", approved ? "Done! Refund sent 🚀" : "Refund rejected", 2800);
     } catch (x) { add({ who: "error", text: x.message }); }
   }
   return (
-    <div className="card chat">
+    <Tilt className="chatwrap"><div className="card chat">
       <div className="log">
         {msgs.length === 0 && <p className="muted">Try “How long does express shipping take?” or “I want a refund for A100”.</p>}
         {msgs.map((m, i) => (
@@ -65,7 +96,7 @@ function Chat({ apiKey, me }) {
         <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Ask a question…" />
         <button disabled={busy}>{busy ? "…" : "Send"}</button>
       </form>
-    </div>
+    </div></Tilt>
   );
 }
 
@@ -126,8 +157,15 @@ function Metrics({ apiKey }) {
 export default function App() {
   const [auth, setAuth] = useState(null);
   const [tab, setTab] = useState("chat");
-  if (!auth) return <Login onLogin={(key, me) => setAuth({ key, me })} />;
+  const [mood, setMood] = useState("idle");
+  const [bubble, setBubble] = useState("Hi! Ask me anything.");
+  const pending = useRef(false), timer = useRef();
+  const settle = () => { setMood(pending.current ? "approval" : "idle"); setBubble(pending.current ? "Waiting for a human…" : ""); };
+  const say = (m, text, ms = 0) => { clearTimeout(timer.current); setMood(m); setBubble(text); if (ms) timer.current = setTimeout(settle, ms); };
+  const setPending = (v) => { pending.current = v; };
+  if (!auth) return <><Stars /><div className="app"><Login onLogin={(key, me) => { setAuth({ key, me }); }} /></div></>;
   return (
+    <><Stars />
     <div className="app">
       <header>
         <h1>AgentDesk</h1>
@@ -138,7 +176,8 @@ export default function App() {
         </nav>
         <span className="who">{auth.me.tenant} · {auth.me.role} <button className="ghost" onClick={() => setAuth(null)}>Sign out</button></span>
       </header>
-      {tab === "chat" ? <Chat apiKey={auth.key} me={auth.me} /> : tab === "docs" ? <Documents apiKey={auth.key} me={auth.me} /> : <Metrics apiKey={auth.key} />}
-    </div>
+      <Stage mood={mood} bubble={bubble} />
+      {tab === "chat" ? <Chat apiKey={auth.key} me={auth.me} say={say} settle={settle} setPending={setPending} /> : tab === "docs" ? <Documents apiKey={auth.key} me={auth.me} /> : <Metrics apiKey={auth.key} />}
+    </div></>
   );
 }

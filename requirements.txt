@@ -11,3 +11,4 @@ sqlalchemy
 psycopg[binary]
 redis
 mcp<2
+fastembed

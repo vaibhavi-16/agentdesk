@@ -1,13 +1,34 @@
-*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:#f5f6f8;color:#1c2330}
-.app{max-width:820px;margin:0 auto;padding:16px}header{display:flex;align-items:center;gap:16px;margin-bottom:12px}
-header h1{font-size:18px;margin:0}nav{flex:1;display:flex;gap:6px}.who{font-size:13px;color:#566}
-.card{background:#fff;border:1px solid #dde1e8;border-radius:10px;padding:16px}.login{max-width:340px;margin:12vh auto;display:grid;gap:10px}
-input{padding:10px;border:1px solid #c9ced8;border-radius:8px;font:inherit;flex:1}
-button{padding:9px 14px;border:0;border-radius:8px;background:#2556d9;color:#fff;font:inherit;cursor:pointer}
-button.ghost,nav button{background:#eef0f4;color:#1c2330}nav button.on{background:#2556d9;color:#fff}button:disabled{opacity:.6}
-.chat .log{height:55vh;overflow:auto;display:grid;gap:8px;align-content:start;margin-bottom:12px}.row{display:flex;gap:8px}
-.msg{padding:9px 12px;border-radius:10px;max-width:80%;background:#eef0f4}.msg.you{background:#2556d9;color:#fff;justify-self:end}
-.msg.error{background:#fde8e8;color:#9b1c1c}.msg small{display:block;margin-top:4px;opacity:.7}.actions{display:flex;gap:6px;margin-top:8px}
-.muted{color:#778}.err{color:#b42318}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
-.stat{background:#f5f6f8;border-radius:8px;padding:10px}.stat b{display:block;font-size:20px}.stat span{font-size:12px;color:#566}
-table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}td,th{text-align:left;padding:6px;border-bottom:1px solid #e6e9ee}
+:root{--bg:#060814;--glass:rgba(255,255,255,.06);--line:rgba(255,255,255,.13);--text:#e8ecff;--muted:#8d96c4;--cyan:#22d3ee;--violet:#8b5cf6;--green:#5ef2a0;--red:#ef4444}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 Inter,system-ui,sans-serif;color:var(--text);min-height:100vh;
+ background:radial-gradient(1200px 600px at 15% -10%,rgba(139,92,246,.35),transparent 60%),radial-gradient(900px 500px at 90% 10%,rgba(34,211,238,.25),transparent 55%),var(--bg)}
+.stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+.app{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:18px 16px 40px}
+header{display:flex;align-items:center;gap:16px;margin-bottom:6px}
+header h1{font-size:20px;margin:0;background:linear-gradient(90deg,var(--cyan),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.3px}
+nav{flex:1;display:flex;gap:6px}.who{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px}
+button{padding:9px 16px;border:0;border-radius:10px;background:linear-gradient(135deg,var(--violet),#6366f1);color:#fff;font:inherit;font-weight:600;cursor:pointer;transition:transform .15s,box-shadow .15s;box-shadow:0 4px 18px rgba(99,102,241,.35)}
+button:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(99,102,241,.5)}button:disabled{opacity:.6;transform:none}
+button.ghost,nav button{background:var(--glass);border:1px solid var(--line);box-shadow:none;color:var(--text)}
+nav button.on{background:linear-gradient(135deg,var(--cyan),var(--violet));border-color:transparent;color:#04111a}
+.stage{position:relative;height:250px;margin:0 -16px}
+.alien{position:absolute;inset:0}.alien canvas{width:100%!important;height:100%!important;display:block}
+.bubble{position:absolute;top:8px;left:50%;transform:translateX(-50%);padding:8px 16px;border-radius:999px;background:rgba(15,20,50,.85);border:1px solid var(--line);backdrop-filter:blur(8px);font-size:14px;white-space:nowrap;animation:pop .35s cubic-bezier(.2,1.4,.4,1);box-shadow:0 0 24px rgba(34,211,238,.25)}
+.bubble.alert{border-color:var(--red);box-shadow:0 0 28px rgba(239,68,68,.5)}.bubble.approval{border-color:var(--green);box-shadow:0 0 28px rgba(94,242,160,.45)}
+@keyframes pop{from{opacity:0;transform:translateX(-50%) scale(.6)}to{opacity:1;transform:translateX(-50%) scale(1)}}
+.tilt{transition:transform .25s ease-out;transform-style:preserve-3d}
+.card{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:18px;backdrop-filter:blur(16px);box-shadow:0 30px 80px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)}
+.login{max-width:360px;margin:0 auto;display:grid;gap:12px;text-align:center}.login h1{font-size:28px;margin:0;background:linear-gradient(90deg,var(--cyan),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+input{padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.3);color:var(--text);font:inherit;flex:1;outline:none}
+input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,211,238,.2)}
+.chat .log{height:300px;overflow:auto;display:grid;gap:10px;align-content:start;margin-bottom:14px;padding-right:4px}.row{display:flex;gap:8px}
+.msg{padding:10px 14px;border-radius:14px;max-width:80%;background:rgba(255,255,255,.08);border:1px solid var(--line);animation:rise .35s cubic-bezier(.2,1.2,.4,1)}
+.msg.you{background:linear-gradient(135deg,var(--violet),#6366f1);border-color:transparent;justify-self:end}
+.msg.error{background:rgba(239,68,68,.15);border-color:var(--red)}.msg small{display:block;margin-top:4px;color:var(--cyan);opacity:.9}.actions{display:flex;gap:8px;margin-top:10px}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+.muted{color:var(--muted)}.err{color:#fca5a5}ul{padding-left:18px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+.stat{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;padding:12px;transition:transform .2s}.stat:hover{transform:translateY(-3px) rotateX(6deg)}
+.stat b{display:block;font-size:22px;background:linear-gradient(90deg,var(--cyan),var(--green));-webkit-background-clip:text;background-clip:text;color:transparent}.stat span{font-size:12px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:13px}td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}
+@media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}.stage{height:200px}header{flex-wrap:wrap}}

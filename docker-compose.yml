@@ -6,6 +6,7 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg://agentdesk:agentdesk@db:5432/agentdesk
       REDIS_URL: redis://redis:6379/0
+      AGENTDESK_SEARCH: hybrid
       CORS_ORIGINS: http://localhost:8080
     volumes: [docsdata:/srv/docs]
     depends_on:

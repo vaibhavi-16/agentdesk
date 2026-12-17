@@ -45,7 +45,8 @@ def principal(needed):
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "mode": "llm" if service.model else "rules"}
+    return {"status": "ok", "mode": "llm" if service.model else "rules",
+            "search": os.getenv("AGENTDESK_SEARCH", "lexical")}
 
 @app.get("/me")
 def me(who=Depends(principal("agent"))):
