@@ -3,7 +3,7 @@ LLM at $0.  First match wins:  GROQ_API_KEY -> GOOGLE_API_KEY -> AGENTDESK_OLLAM
 No key at all -> None, and the rule-based agent is used."""
 import os
 
-DEFAULTS = {"groq": "llama-3.3-70b-versatile", "gemini": "gemini-2.0-flash", "ollama": "llama3.2:3b", "anthropic": "claude-haiku-5-5"}
+DEFAULTS = {"groq": "openai/gpt-oss-120b", "gemini": "gemini-2.0-flash", "ollama": "llama3.2:3b", "anthropic": "claude-haiku-5-5"}
 
 def provider():
     if os.getenv("GROQ_API_KEY"): return "groq"

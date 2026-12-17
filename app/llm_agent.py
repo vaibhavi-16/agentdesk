@@ -110,7 +110,14 @@ class LLMAgent:
         self._source = self._approval = None
         self._handoff = False
         self.usage, self.tool_calls = {}, []
-        state = self.graph.invoke({"messages": self._history(history) + [HumanMessage(message)], "steps": 0})
+        start = {"messages": self._history(history) + [HumanMessage(message)], "steps": 0}
+        try:
+            try:
+                state = self.graph.invoke(start)
+            except Exception:  # models sometimes emit a malformed tool call: retry once
+                state = self.graph.invoke(start)
+        except Exception:      # still failing: fail safe by handing the question to a person
+            return {"reply": HANDOFF}
         last = state["messages"][-1]
         if self._handoff or (isinstance(last, AIMessage) and last.tool_calls):
             return {"reply": HANDOFF}
