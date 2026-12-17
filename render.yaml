@@ -1,0 +1,14 @@
+# One-click free API host: Render dashboard -> New -> Blueprint -> pick this repo.
+services:
+  - type: web
+    name: agentdesk-api
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: AGENTDESK_SEARCH
+        value: keyword          # free tier has 512 MB RAM: skip the embedding model
+      - key: CORS_ORIGINS
+        sync: false             # set to your Vercel URL, e.g. https://agentdesk.vercel.app
+      - key: ANTHROPIC_API_KEY
+        sync: false             # optional; leave empty to use the free rule-based agent

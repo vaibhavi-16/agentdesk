@@ -49,6 +49,12 @@ docker compose up --build        # API + React UI + Postgres + Redis
 `python scripts/make_key.py acme admin` (roles: `agent` chat only, `approver` can approve refunds, `admin` also sees metrics),
 paste the printed entry into `tenants.json`, and rebuild. Tests use their own fixture keys in `tests/test_tenants.json`.
 
+## Deploy for free
+
+1. **API on Render:** Dashboard → New → Blueprint → select this repo (uses `render.yaml`). Set `CORS_ORIGINS` to your UI URL.
+2. **UI on Vercel:** import the repo, root directory `web`, add env var `VITE_API_URL` = your Render URL.
+3. Free Render sleeps when idle (first request ~1 min) and its disk resets on redeploy; use a free Neon Postgres via `DATABASE_URL` to keep data.
+
 ## Architecture
 
 ```mermaid
